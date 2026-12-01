@@ -17,6 +17,7 @@ Trigger phrases: "start a new project", "create the docs for my project", "plan 
 4. **Ask, but always recommend.** Ask clarifying questions in rounds, each with a recommended option first labelled "(Recommended)" and a one-line reason. Never ask what the user already answered or what can be inferred.
 5. **Numbers over adjectives.** Non-functional requirements get numbers (p95 latency, peak QPS, uptime %, data size, RPO/RTO). If unknown, propose a number and mark it as an assumption.
 6. **Owner defaults:** do not suggest n8n for automation. Prefer Python for backend/ML work unless the user says otherwise. Use plain, direct writing; no em dashes in generated documents.
+7. **Comprehensive documents, always.** Every document is complete and detailed, never a short summary or outline, at every tier. The tier limits how complex the *system* is (how many components, services and datastores), never how thorough the *documents* are. A Tier 0 personal tool still gets fully detailed documents; they simply describe a smaller system. See the comprehensiveness rule under Per-document checklists.
 
 ## Workflow
 
@@ -49,7 +50,7 @@ Take the **highest** tier triggered by any row. State the tier and the deciding 
 
 1. Functional requirements: user stories plus an explicit **out-of-scope** list.
 2. Non-functional requirements with numbers (latency percentile at a stated load, availability, durability, data retention, security/privacy).
-3. Capacity estimate (always do it, even at Tier 0, in a few lines):
+3. Capacity estimate (always do it, even at Tier 0, with every step of the arithmetic shown and each input marked as known or assumed):
    - avg QPS = DAU x requests per user per day / 86,400
    - peak QPS = avg x 2 to 10 (state the multiplier)
    - storage/year = writes per day x size x 365 x replication factor
@@ -79,7 +80,7 @@ When a decision is genuinely the user's call (cloud vendor, paid service, langua
 
 ### Phase 5: Write the documents
 
-Use the document matrix to pick documents, then the per-document checklists. Write in this order so later docs reuse earlier decisions: PRD, Technical Design, System Architecture, Tech Stack, Database Schema, API Specification, Component Map, File/Folder Structure, UI/UX Wireframes, Data Extraction Spec, Environment/Config, Coding Conventions, tier extras, then CLAUDE.md and AGENTS.md last (they summarise everything).
+Use the document matrix to pick documents, then the per-document checklists and the comprehensiveness rule. Write each document in full; for long documents, build them section by section (outline first, then each section) rather than in one pass, so no section gets cut short. Write in this order so later docs reuse earlier decisions: PRD, Technical Design, System Architecture, Tech Stack, Database Schema, API Specification, Component Map, File/Folder Structure, UI/UX Wireframes, Data Extraction Spec, Environment/Config, Coding Conventions, tier extras, then CLAUDE.md and AGENTS.md last (they summarise everything).
 
 ### Phase 6: Review pass
 
@@ -87,11 +88,11 @@ Run the review checklist at the end of this skill across the whole set, fix issu
 
 ## Document matrix by tier
 
-Y = create, S = short section inside another doc, C = conditional (only if the project has it), - = skip.
+Y = create, S = section inside another doc (written at the same depth as a standalone document, just not a separate file), C = conditional (only if the project has it), - = skip.
 
 | Document (file name) | T0 | T1 | T2 | T3 |
 | --- | --- | --- | --- | --- |
-| Product_Requirement_Document | Y (lite) | Y | Y | Y |
+| Product_Requirement_Document | Y | Y | Y | Y |
 | Technical_Design_Document | Y (merged with architecture) | Y | Y | Y |
 | System_Architecture | S | Y | Y | Y |
 | Tech_Stack | Y | Y | Y | Y |
@@ -244,7 +245,31 @@ RAM read ~100 ns, SSD read ~100 us, same-datacenter round trip ~0.5 ms, Redis GE
 
 ## Per-document checklists
 
-**Depth rule (applies to every document):** write each document so a coding agent can implement it without guessing. That means concrete algorithms with thresholds and limits, exact schemas and payloads, state machines for anything with a lifecycle (jobs, runs, orders, sessions), every edge case and failure state named with its handling, and exact UI copy for errors and empty states. Summaries alone are not enough; prefer the detailed version when in doubt, but never add components the tier does not need.
+**Comprehensiveness and depth rule (applies to every document):** write each document so a coding agent can implement it without guessing and without asking questions. That means:
+
+- Every item in the document's checklist below is present and filled in; nothing is left as "TBD" without being listed as an open question with a proposed default.
+- Concrete algorithms with thresholds and limits, exact schemas and payloads (with full JSON or DDL examples), state machines for anything with a lifecycle (jobs, runs, orders, sessions), every edge case and failure state named with its handling, and exact UI copy for errors and empty states.
+- Tables for anything compared or enumerated, step-by-step lists for every flow, diagrams (Mermaid) for architecture, data model and key sequences.
+- Rationale next to each choice, with rejected alternatives.
+- Summaries, outlines and "see other doc" stubs are not acceptable as the content of a section. Cross-reference other documents for consistency, but each document must stand on its own.
+- More detail never means more components: never add infrastructure the tier does not need.
+
+Typical length for a complete document (a guide to catch documents that are too thin, not a target to pad toward; a larger or more complex project goes well beyond these):
+
+| Document | Typical minimum |
+| --- | --- |
+| Product_Requirement_Document | 3,000 words |
+| Technical_Design_Document (with architecture) | 5,000 words |
+| System_Architecture (when separate) | 2,500 words |
+| Tech_Stack | 1,500 words |
+| Database_Schema | 3,000 words |
+| API_Specification | 3,000 words |
+| Component_Map, File_Folder_Structure, Environment_Config_Reference, Coding_Conventions | 1,500 words each |
+| UIUX_Wireframes, Data_Extraction_Specification | 2,000 words each |
+| Tier extra documents (Test, Security, Capacity, Observability, Deployment/DR) | 1,500 words each |
+| CLAUDE.md and AGENTS.md | 2,500 words each |
+
+If a document comes out well under its typical minimum, re-check it against its checklist and this rule and expand the thin sections before delivering.
 
 **Product_Requirement_Document:** problem, target users, goals and success metrics, user stories, functional requirements, NFRs with numbers, out of scope, assumptions, open questions, scale tier and why.
 
@@ -308,7 +333,7 @@ The coding agent creates and maintains these while coding.
 - [ ] AI apps: model calls per request justified, latency budget adds up to the NFR, prompt inventory present, outputs validated, client disconnect and retry behaviour defined.
 - [ ] Cookie auth has CSRF protection; public anonymous access to paid features has bot protection.
 - [ ] Fakes for external services and a demo dataset are specified so tests run without paid keys.
-- [ ] Depth rule met: critical flows have step-by-step logic with thresholds, lifecycles have state machines, failure states are named with handling.
+- [ ] Comprehensiveness rule met: every checklist item is present and detailed; critical flows have step-by-step logic with thresholds, lifecycles have state machines, failure states are named with handling; no section is only a summary or a pointer to another doc; any document well under its typical minimum length has been expanded.
 - [ ] CLAUDE.md has invariants, build milestones, must-not list and definition of done.
 - [ ] Common mistakes avoided: DAU used as concurrency; OAuth used as login (use OIDC); replication treated as backup; leaky bucket confused with token bucket; Redis Cluster described as consistent hashing (it uses 16,384 hash slots); dirty read confused with replication lag.
 - [ ] CLAUDE.md and AGENTS.md reflect final decisions and include DECISIONS.md and FLOW.md instructions.
@@ -319,4 +344,4 @@ If the user is not available to answer, take the recommended option for each ope
 
 ## Delivery
 
-Deliver documents in the chosen format (editable docs by default, otherwise .docx or Markdown in `/docs`), CLAUDE.md and AGENTS.md as Markdown files. Finish with one line per document and the top 3 open questions, if any.
+Deliver documents in the chosen format (editable docs by default, otherwise .docx or Markdown in `/docs`), CLAUDE.md and AGENTS.md as Markdown files. Deliver every document complete; never hand over a shortened or summary version to save time. Finish with one line per document and the top 3 open questions, if any.

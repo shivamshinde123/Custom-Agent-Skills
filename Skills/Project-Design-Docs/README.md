@@ -21,7 +21,7 @@ Turns a new project idea into a complete, consistent set of planning documents w
    The tier decides which documents to create and how far each design choice goes (for example, an in-process cache at Tier 0 vs Redis at Tier 2). A **showcase flag** for portfolio projects builds at the honest tier and documents the upgrade path.
 3. **Estimates capacity and cost**: average and peak QPS, storage per year, concurrency (Little's law), cost per request and daily cost at launch, checked against any budget cap.
 4. **Makes design decisions first**, each recorded with options, choice, reason, trade-off and a "revisit when" trigger, then runs a **feasibility check** that every configurable behaviour is actually possible on the chosen infrastructure.
-5. **Writes the documents** using per-document checklists and a depth rule (detailed enough for a coding agent to build without guessing).
+5. **Writes comprehensive documents** at every tier, using per-document checklists and a comprehensiveness rule (detailed enough for a coding agent to build without guessing, with typical minimum lengths per document).
 6. **Reviews** the whole set against a checklist of consistency, sizing, reliability, security, cost and common system design mistakes.
 
 ## Documents produced (by tier)
@@ -34,5 +34,6 @@ Architecture style, data store selection, scaling the data tier, consistency and
 
 ## Changelog
 
+- **v1.2 (2026-12-01):** documents are always comprehensive at every tier (the tier limits system complexity, not document depth). Added a comprehensiveness rule with typical minimum lengths per document, section-by-section writing for long documents, full-depth sections inside other docs, a full PRD at Tier 0, and a matching review checklist item.
 - **v1.1 (2026-12-01):** added the infrastructure feasibility check, cost per request with a launch-budget check, an AI/LLM applications guide (call count, latency budget, prompt inventory, output validation, disconnect handling, fakes, eval set), CSRF and bot protection rules, a depth rule for all documents, richer CLAUDE.md contents (invariants, build milestones, must-not list, definition of done), and 7 new review checklist items. These came from a with/without comparison on a real project.
 - **v1.0 (2026-12-01):** initial version.
