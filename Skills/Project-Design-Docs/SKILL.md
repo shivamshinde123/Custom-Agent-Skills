@@ -16,7 +16,7 @@ Trigger phrases: "start a new project", "create the docs for my project", "plan 
 3. **Every choice has a reason.** Each major choice records: options considered, trade-off, choice, why, and what would change at the next tier.
 4. **Ask, but always recommend.** Ask clarifying questions in rounds, each with a recommended option first labelled "(Recommended)" and a one-line reason. Never ask what the user already answered or what can be inferred.
 5. **Numbers over adjectives.** Non-functional requirements get numbers (p95 latency, peak QPS, uptime %, data size, RPO/RTO). If unknown, propose a number and mark it as an assumption.
-6. **Owner defaults:** do not suggest n8n for automation. Prefer Python for backend/ML work unless the user says otherwise. Use plain, direct writing; no em dashes in generated documents.
+6. **Owner defaults:** do not suggest n8n for automation. Do not default to any language or backend framework (Python/FastAPI included); choose the stack per project on its merits (requirements, ecosystem, team skills, hosting target) and record the reason and rejected alternatives. Use plain, direct writing; no em dashes in generated documents.
 7. **Comprehensive documents, always.** Every document is complete and detailed, never a short summary or outline, at every tier. The tier limits how complex the *system* is (how many components, services and datastores), never how thorough the *documents* are. A Tier 0 personal tool still gets fully detailed documents; they simply describe a smaller system. See the comprehensiveness rule under Per-document checklists.
 
 ## Workflow
@@ -179,7 +179,7 @@ Also decide: TTL per key type (with random jitter), eviction (LRU default), stam
 | Need | Choose |
 | --- | --- |
 | Caller needs the answer now | Sync REST (public) or gRPC (internal, Tier 2+) |
-| Slow work, retries, spikes | Queue: in-process background tasks / Celery+Redis at T0-1; SQS or RabbitMQ at T2; Kafka when you need replay, high throughput, or many consumers (T2-3) |
+| Slow work, retries, spikes | Queue: in-process background tasks or a lightweight job queue for the chosen stack (e.g. Celery/RQ, BullMQ, Sidekiq) at T0-1; SQS or RabbitMQ at T2; Kafka when you need replay, high throughput, or many consumers (T2-3) |
 | One event, many independent reactions | Pub/sub / events |
 | Multi-service write | Saga (orchestration preferred for clarity) + transactional outbox for reliable publishing |
 | Server push only | Server-Sent Events (also good for LLM token streaming) |

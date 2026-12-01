@@ -34,6 +34,7 @@ Architecture style, data store selection, scaling the data tier, consistency and
 
 ## Changelog
 
+- **v1.3 (2026-12-01):** removed the default preference for Python on the backend; the stack is now chosen per project on its merits. Job queue examples are no longer Python-only.
 - **v1.2 (2026-12-01):** documents are always comprehensive at every tier (the tier limits system complexity, not document depth). Added a comprehensiveness rule with typical minimum lengths per document, section-by-section writing for long documents, full-depth sections inside other docs, a full PRD at Tier 0, and a matching review checklist item.
 - **v1.1 (2026-12-01):** added the infrastructure feasibility check, cost per request with a launch-budget check, an AI/LLM applications guide (call count, latency budget, prompt inventory, output validation, disconnect handling, fakes, eval set), CSRF and bot protection rules, a depth rule for all documents, richer CLAUDE.md contents (invariants, build milestones, must-not list, definition of done), and 7 new review checklist items. These came from a with/without comparison on a real project.
 - **v1.0 (2026-12-01):** initial version.
